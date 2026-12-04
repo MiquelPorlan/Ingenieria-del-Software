@@ -13,6 +13,13 @@ x = 3.0
 y = 4.0
 # TODO: escriu les importacions i els càlculs.
 
+import math as matematicas
+def modulo (x,y):
+    return matematicas.sqrt(x * x + y * y)
+
+print(modulo(x,y))
+print(modulo(0,0))
+
 # Exercici 2 - Bàsic. Conversions reutilitzables
 # Importa conversions amb l'àlies conv i utilitza les seves funcions.
 # Converteix cada temperatura a kelvins i cada tensió a volts.
@@ -22,6 +29,18 @@ y = 4.0
 temperatures = [-10.0, 0.0, 25.0]
 tensions_mv = [0, 3300, 5000]
 # TODO: obtén i mostra dues llistes amb les conversions.
+import conversions as conv
+
+temperaturesKelvin = []
+for temperatura in temperatures:
+    temperaturesKelvin.append(conv.celsius_a_kelvin(temperatura))
+        
+tensionsVolt = []
+for tensio in tensions_mv:
+    tensionsVolt.append(conv.milivolts_a_volts(tensio))
+
+print(temperaturesKelvin)
+print(tensionsVolt)
 
 # Exercici 3 - Intermedi. Resum d'una xarxa de sensors
 # Importa únicament mitjana del mòdul sensors.
@@ -30,6 +49,13 @@ tensions_mv = [0, 3300, 5000]
 # El mòdul sensors ja defineix el tractament de la llista buida.
 dades = {"T1": [20.0, 22.0], "T2": [18.0], "T3": []}
 # TODO: reutilitza la funció importada per a cada sensor.
+from sensors import mitjana 
+
+media = {}
+for id, valor in dades.items():
+    media[id] = mitjana(valor)
+
+print(media) 
 
 # Exercici 4 - Repte opcional. Un programa reutilitzable
 # Defineix informe_sensor(nom, lectures) que retorni un diccionari amb
