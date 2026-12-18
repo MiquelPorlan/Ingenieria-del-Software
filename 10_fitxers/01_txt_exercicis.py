@@ -12,6 +12,27 @@
 # Cas límit, el missatge "" es recupera com "".
 missatge_inicial = "Sensor de tensió actiu\n"
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def desar_missatge(ruta, missatge):
+    """Substitueix el contingut pel missatge rebut."""
+    with open(ruta, "w", encoding="utf-8") as fitxer:
+        fitxer.write(missatge)
+
+
+def llegir_missatge(ruta):
+    """Retorna tot el text, incloent-hi els salts de línia."""
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        return fitxer.read()
+
+with TemporaryDirectory() as carpeta:
+    ruta = Path(carpeta) / "prova.txt"
+    desar_missatge(ruta, "Sensor de tensió actiu\n")
+    print(llegir_missatge(ruta))
+    desar_missatge(ruta, "")
+    print(repr(llegir_missatge(ruta)))  # ''    
+        
 # Exercici 2 - Bàsic - Comptar lectures
 # Implementa comptar_lectures(ruta). Compta les línies que no queden buides
 # després d'aplicar strip(), sense convertir-les a nombres.

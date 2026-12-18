@@ -1,4 +1,6 @@
-a = int(input('introduce un numero'))
-for i in range(1,11):
-    t=a*i
-    print(f'{a}*{i}={t}')
+max=0
+numeros = [15, 5, 25, 10, 20]
+for n in numeros:
+    if max<n:
+        max=n
+print(max)

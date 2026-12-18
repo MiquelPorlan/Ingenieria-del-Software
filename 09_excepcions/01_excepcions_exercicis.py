@@ -11,6 +11,13 @@
 # Cas límit: '0' és una mesura vàlida.
 tensions = ["3.3", "avaria", "0"]
 # TODO: escriu el bucle i el tractament de ValueError.
+for V in tensions:
+    try:
+        V = float(V)
+    except ValueError:
+        print("Tensió incorrecta")
+    else:
+        print(V)
 
 # Exercici 2 - Bàsic. Humitat amb contracte
 # Defineix validar_humitat(text) que retorni un float finit dins [0, 100].
@@ -22,6 +29,15 @@ tensions = ["3.3", "avaria", "0"]
 entrades_humitat = ["0", "100", "45.5", "-1", "101", "nan", "inf", "error"]
 # TODO: defineix la funció i mostra resultats o un missatge de rebuig.
 
+import math
+def validar_humitat(text):
+    h = float(text)
+    if not math.isfinite(h):
+        raise ValueError("La humitat ha de ser finita.")
+    if h < 0 or h > 100:
+        raise ValueError("La humitat ha d'estar entre 0 i 100.")
+    return h
+
 # Exercici 3 - Intermedi. Fitxer absent i finalització
 # Dins de TemporaryDirectory crea només una ruta a 'absent.txt' amb Path.
 # Intenta obrir-la en mode lectura, amb encoding='utf-8'.
@@ -32,6 +48,29 @@ entrades_humitat = ["0", "100", "45.5", "-1", "101", "nan", "inf", "error"]
 # Sortida esperada: T1=21.5 / Intent acabat.
 # Mantén tots els fitxers dins de la carpeta temporal.
 # TODO: importa Path i TemporaryDirectory i prova els dos camins.
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def mostrarArchivo(ruta):
+        try:
+            with open(ruta,'r', encoding="utf-8") as file:
+                data = file.read()
+        except FileNotFoundError:
+            print("El archivo no existe")
+        else:
+            print(data)
+        finally:
+            print("Intent acabat")
+
+
+with TemporaryDirectory() as carpeta:
+    ruta=Path(carpeta) / 'absent.txt'
+    mostrarArchivo(ruta)
+
+    with open(ruta,'w',encoding='utf-8') as file:
+        file.write('T1=21.5')
+    mostrarArchivo(ruta)
 
 # Exercici 4 - Repte opcional. Filtrar lectures de temperatura
 # Defineix filtrar_temperatures(textos) que retorni (valides, rebutjades).
