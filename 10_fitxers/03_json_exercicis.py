@@ -3,13 +3,36 @@
 # Fes servir json i fitxers temporals amb codificació UTF-8.
 ###
 
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+print('Ej1')
 # Exercici 1 - Bàsic - Configuració d'un dispositiu
 # Implementa desar_configuracio(ruta, configuracio) i llegir_configuracio(ruta)
 # amb json.dump i json.load. Fes servir ensure_ascii=False per als accents.
 # El diccionari següent s'ha de recuperar igual, incloent-hi True com a bool.
 # Cas límit, {} es recupera com {}.
-configuracio = {"dispositiu": "Estació UAB", "actiu": True, "periode_s": 5}
+configuracio = {
+                "dispositiu": "Estació UAB",
+                "actiu": True,
+                "periode_s": 5
+                }
 
+def desar_configuracio(ruta, configuracio):
+    with open(ruta,'w',encoding='utf-8') as file:
+        json.dump(configuracio, file, ensure_ascii=False,indent=2)
+    
+def llegir_configuracio(ruta):
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        return json.load(fitxer)
+
+with TemporaryDirectory() as carpeta:
+    ruta = Path(carpeta) / "prueva.json"
+    desar_configuracio(ruta, configuracio)
+    print(llegir_configuracio(ruta))
+        
+print('Ej2')
 # Exercici 2 - Bàsic - Mitjana d'un històric
 # Implementa mitjana_historic(ruta). El JSON conté una llista de diccionaris
 # vàlids amb sensor, valor i unitat, tots de temperatura i amb valors finits.
@@ -20,6 +43,21 @@ historic = [
     {"sensor": "T1", "valor": 22.0, "unitat": "°C"},
 ]
 
+def mitjana_historic(ruta):
+    lectures = llegir_configuracio(ruta)
+    if not lectures:
+        return None
+    suma = 0
+    for lectura in lectures:
+        suma += lectura["valor"]
+    return suma / len(lectures)
+
+with TemporaryDirectory() as carpeta:
+    ruta = Path(carpeta) / "prueva.json"
+    desar_configuracio(ruta,historic)
+    print(mitjana_historic(ruta))
+    
+print('Ej3')
 # Exercici 3 - Intermedi - Detectar JSON malmès
 # Implementa carregar_o_informar(ruta). Retorna les dades si json.load té èxit.
 # Si el fitxer falta, imprimeix "Fitxer absent" i retorna None.
@@ -28,6 +66,26 @@ historic = [
 # L'últim cas retorna {"actiu": True}. Un JSON null retorna None sense avís.
 text_incomplet = '{"actiu":'
 
+def carregar_o_informar(ruta):
+    try:
+        return llegir_configuracio(ruta)
+    except FileNotFoundError:
+        print("Fitxer absent")
+    except json.JSONDecodeError:
+        print("JSON invàlid")
+    return None
+
+with TemporaryDirectory() as carpeta:
+    ruta = Path(carpeta) / "prueva.json"
+    print(carregar_o_informar(ruta))
+    with open(ruta, "w", encoding="utf-8") as file:
+        file.write(text_incomplet)
+    print(carregar_o_informar(ruta))
+    desar_configuracio(ruta, text_incomplet + ' True }')
+    print(carregar_o_informar(ruta))
+    
+    
+print('Ej4')
 # Exercici 4 - Repte opcional - Històric de sensors
 # Implementa afegir_lectura(ruta, lectura). Si el fitxer falta, parteix de [].
 # Si existeix, recupera la llista, afegeix-hi la lectura i desa-la de nou.
